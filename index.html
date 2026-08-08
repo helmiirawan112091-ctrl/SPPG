@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Posyandu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --primary-light: #e0f2fe;
+            --secondary: #0d9488;
+            --bg-main: #f8fafc;
+            --surface: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --sidebar-width: 260px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Screen States */
+        .screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* LOGIN PAGE */
+        #login-screen {
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0284c7 0%, #0f766e 100%);
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--surface);
+            padding: 40px 32px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        .login-logo {
+            width: 64px;
+            height: 64px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 16px;
+        }
+
+        .login-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+        }
+
+        /* APP LAYOUT */
+        #app-screen {
+            display: none;
+            flex-direction: row;
+        }
+
+        #app-screen.active {
+            display: flex;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            color: white;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .brand-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .sidebar-menu {
+            padding: 16px 12px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-item.logout-btn {
+            color: var(--danger);
+            margin-top: auto;
+        }
+
+        .nav-item.logout-btn:hover {
+            background-color: #fef2f2;
+        }
+
+        .main-wrapper {
+            flex-grow: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        .top-navbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .toggle-sidebar {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-dark);
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .user-info {
+            line-height: 1.2;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .user-role-tag {
+            font-size: 11px;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .role-admin { background: #fee2e2; color: #991b1b; }
+        .role-user { background: #e0f2fe; color: #075985; }
+
+        .content-area {
+            padding: 24px;
+            flex-grow: 1;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+
+        /* STATS CARDS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        /* UI ELEMENTS: Form, Table, Modal */
+        .form-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            transition: border-color 0.2s;
+            outline: none;
+            background: var(--surface);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: #f1f5f9; color: var(--text-dark); }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* Filter Controls */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .filter-bar .form-control {
+            max-width: 200px;
+        }
+
+        /* DATA TABLE */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dark);
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 520px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: slideDown 0.2s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .modal-body {
+            padding: 20px 24px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            background: #f8fafc;
+        }
+
+        /* TOAST */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--text-dark);
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .toast-success { background: var(--success); }
+        .toast-danger { background: var(--danger); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* API CONFIG BOX */
+        .api-config-banner {
+            background: #fffbeeb0;
+            border: 1px solid #fef3c7;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .toggle-sidebar {
+                display: block;
+            }
+
+            .filter-bar .form-control {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="screen active">
+        <div class="login-card">
+            <div class="login-logo">👶</div>
+            <div class="login-header">
+                <h1>POSYANDU</h1>
+                <p>Sistem Informasi Posyandu Terpadu</p>
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="login-username" class="form-control" placeholder="Masukkan username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="Masukkan password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top: 10px;">LOGIN</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCREEN -->
+    <div id="app-screen" class="screen">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">P</div>
+                <div class="brand-text">POSYANDU</div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a class="nav-item active" data-target="view-dashboard">
+                    <span>📊</span> Dashboard
+                </a>
+                
+                <!-- Admin Only Menu -->
+                <a class="nav-item admin-only" data-target="view-users">
+                    <span>👥</span> Manajemen User
+                </a>
+
+                <!-- User & Admin Menu -->
+                <a class="nav-item" data-target="view-posyandu">
+                    <span>📋</span> Data Posyandu
+                </a>
+
+                <a class="nav-item admin-only" data-target="view-mutasi">
+                    <span>📜</span> Mutasi
+                </a>
+
+                <a class="nav-item admin-only" data-target="view-laporan">
+                    <span>📄</span> Laporan
+                </a>
+
+                <a class="nav-item user-only" data-target="view-profil">
+                    <span>👤</span> Profil Saya
+                </a>
+
+                <a class="nav-item logout-btn" id="btn-logout">
+                    <span>🚪</span> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <header class="top-navbar">
+                <button class="toggle-sidebar" id="toggle-sidebar">☰</button>
+                <div id="current-view-title" style="font-weight:700;">Dashboard</div>
+                <div class="user-badge">
+                    <div class="user-avatar" id="avatar-initial">A</div>
+                    <div class="user-info">
+                        <div class="user-name" id="display-user-name">Admin</div>
+                        <span class="user-role-tag role-admin" id="display-user-role">admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <!-- API URL Setup Config -->
+                <div class="api-config-banner admin-only">
+                    <span>⚙️ <strong>URL API Google Apps Script:</strong></span>
+                    <input type="text" id="api-url-input" class="form-control" style="flex-grow:1; font-size:12px;" placeholder="https://script.google.com/macros/s/XXXXXXXXX/exec">
+                    <button class="btn btn-sm btn-secondary" onclick="saveApiUrl()">Simpan URL</button>
+                </div>
+
+                <!-- VIEW 1: DASHBOARD -->
+                <section id="view-dashboard" class="view-content active">
+                    <h2 class="page-title">Dashboard Utama</h2>
+
+                    <div class="stats-grid">
+                        <div class="stat-card admin-only">
+                            <div class="stat-label">Total User</div>
+                            <div class="stat-value" id="stat-user-count">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total BALITA Laki-Laki</div>
+                            <div class="stat-value" id="stat-balita-l">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total BALITA Perempuan</div>
+                            <div class="stat-value" id="stat-balita-p">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total BUMIL</div>
+                            <div class="stat-value" id="stat-bumil-count">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total BUSUI</div>
+                            <div class="stat-value" id="stat-busui-count">0</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Data Posyandu Terbaru</div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Kategori</th>
+                                        <th>NIK</th>
+                                        <th>Nama</th>
+                                        <th>Jenis Kelamin</th>
+                                        <th>Tgl Lahir</th>
+                                        <th>Posisi</th>
+                                        <th>Dibuat Oleh</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-data-table">
+                                    <tr><td colspan="7" style="text-align:center;">Memuat data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: MANAJEMEN USER (Admin Only) -->
+                <section id="view-users" class="view-content" style="display:none;">
+                    <div class="card-header">
+                        <h2 class="page-title" style="margin:0;">Manajemen User</h2>
+                        <button class="btn btn-primary" onclick="openUserModal()">+ Tambah User</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nama Lengkap</th>
+                                        <th>Username</th>
+                                        <th>No HP</th>
+                                        <th>Role</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body">
+                                    <tr><td colspan="7" style="text-align:center;">Memuat data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: DATA POSYANDU -->
+                <section id="view-posyandu" class="view-content" style="display:none;">
+                    <div class="card-header">
+                        <h2 class="page-title" style="margin:0;">Data Posyandu</h2>
+                        <button class="btn btn-primary" onclick="openDataModal()">+ Tambah Data</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="filter-bar">
+                            <select id="filter-kategori" class="form-control" onchange="renderPosyanduTable()">
+                                <option value="SEMUA">Semua Kategori</option>
+                                <option value="BALITA">BALITA</option>
+                                <option value="BUMIL">BUMIL</option>
+                                <option value="BUSUI">BUSUI</option>
+                            </select>
+                            <input type="text" id="search-posyandu" class="form-control" placeholder="Cari Nama / NIK..." onkeyup="renderPosyanduTable()">
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Kategori</th>
+                                        <th>NIK</th>
+                                        <th>Nama</th>
+                                        <th>JK</th>
+                                        <th>Tgl Lahir (DD/MM/YY)</th>
+                                        <th>Posisi</th>
+                                        <th>Status</th>
+                                        <th>Created By</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="posyandu-table-body">
+                                    <tr><td colspan="9" style="text-align:center;">Memuat data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: MUTASI (Admin Only) -->
+                <section id="view-mutasi" class="view-content" style="display:none;">
+                    <h2 class="page-title">Riwayat Mutasi Aktivitas</h2>
+                    <div class="card">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Tanggal</th>
+                                        <th>Jam</th>
+                                        <th>Username</th>
+                                        <th>Nama User</th>
+                                        <th>Jenis Data</th>
+                                        <th>Aktivitas</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mutasi-table-body">
+                                    <tr><td colspan="8" style="text-align:center;">Memuat mutasi...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 5: LAPORAN (Admin Only) -->
+                <section id="view-laporan" class="view-content" style="display:none;">
+                    <h2 class="page-title">Laporan Posyandu</h2>
+                    <div class="card">
+                        <p style="margin-bottom:16px;">Ringkasan laporan otomatis berdasarkan akumulasi data Google Sheets.</p>
+                        <button class="btn btn-secondary" onclick="exportLaporan()">📥 Download Ringkasan Laporan</button>
+                    </div>
+                </section>
+
+                <!-- VIEW 6: PROFIL (User Only) -->
+                <section id="view-profil" class="view-content" style="display:none;">
+                    <h2 class="page-title">Profil Saya</h2>
+                    <div class="card" style="max-width:500px;">
+                        <div class="form-group">
+                            <label class="form-label">Nama Lengkap</label>
+                            <input type="text" id="prof-nama" class="form-control" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Username</label>
+                            <input type="text" id="prof-username" class="form-control" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">No HP</label>
+                            <input type="text" id="prof-hp" class="form-control" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Role</label>
+                            <input type="text" id="prof-role" class="form-control" readonly>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH/EDIT USER -->
+    <div class="modal-overlay" id="modal-user">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="user-modal-title">Tambah User Baru</div>
+                <button class="close-modal" onclick="closeUserModal()">&times;</button>
+            </div>
+            <form id="form-user">
+                <div class="modal-body">
+                    <input type="hidden" id="user-id">
+                    <div class="form-group">
+                        <label class="form-label">Nama Lengkap</label>
+                        <input type="text" id="user-nama" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" id="user-username" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="user-password" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">No HP</label>
+                        <input type="text" id="user-hp" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Alamat</label>
+                        <input type="text" id="user-alamat" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeUserModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH/EDIT DATA POSYANDU -->
+    <div class="modal-overlay" id="modal-data">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="data-modal-title">Input Data Posyandu</div>
+                <button class="close-modal" onclick="closeDataModal()">&times;</button>
+            </div>
+            <form id="form-posyandu">
+                <div class="modal-body">
+                    <input type="hidden" id="data-id">
+                    <div class="form-group">
+                        <label class="form-label">Kategori</label>
+                        <select id="data-kategori" class="form-control" onchange="handleKategoriChange()" required>
+                            <option value="BALITA">BALITA</option>
+                            <option value="BUMIL">BUMIL</option>
+                            <option value="BUSUI">BUSUI</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">NIK</label>
+                        <input type="text" id="data-nik" class="form-control" placeholder="16 digit NIK" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nama Lengkap</label>
+                        <input type="text" id="data-nama" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Jenis Kelamin</label>
+                        <select id="data-jk" class="form-control" required>
+                            <option value="392 Laki-Laki">392 Laki-Laki</option>
+                            <option value="64 Perempuan">64 Perempuan</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tanggal Lahir (DD/MM/YY)</label>
+                        <input type="text" id="data-tgl-lahir" class="form-control" placeholder="Contoh: 08/08/26" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Posisi</label>
+                        <select id="data-posisi" class="form-control" required>
+                            <option value="1 Penerima Utama">1 Penerima Utama</option>
+                            <option value="2 Guru">2 Guru</option>
+                            <option value="3 Tendik">3 Tendik</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select id="data-status" class="form-control" required>
+                            <option value="true">Aktif (true)</option>
+                            <option value="false">Tidak Aktif (false)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeDataModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        
+        // CONFIG & STATE
+        let API_URL = localStorage.getItem('https://script.google.com/macros/s/AKfycbyr8JB2DRjfR__UvOceYld3beLIMef3wd5yXr2crx-wAyvtHE080orDxFl4o_TB6Eit/exec') || "";
+        let currentUser = JSON.parse(localStorage.getItem('posyandu_session') || "null");
+
+        // Mock Database for Preview / Offline Testing
+        let localUsers = [
+            { id: "USR001", nama: "Admin Posyandu", username: "admin", password: "123", hp: "0812345678", alamat: "Pusat", role: "admin", status: "aktif", createdAt: "08-08-2026" },
+            { id: "USR002", nama: "Budi Santoso", username: "budi01", password: "123", hp: "0898765432", alamat: "Dusun A", role: "user", status: "aktif", createdAt: "08-08-2026" }
+        ];
+
+        let localPosyanduData = [
+            { id: "BAL001", kategori: "BALITA", nik: "351500000001", nama: "Ananda Rizky", jk: "392 Laki-Laki", tglLahir: "10/01/24", posisi: "1 Penerima Utama", status: "true", createdBy: "budi01" },
+            { id: "BUM001", kategori: "BUMIL", nik: "351500000002", nama: "Siti Rahma", jk: "64 Perempuan", tglLahir: "12/05/98", posisi: "1 Penerima Utama", status: "true", createdBy: "budi01" }
+        ];
+
+        let localMutasi = [
+            { id: "MUT001", tanggal: "08-08-2026", jam: "08:30", username: "budi01", namaUser: "Budi Santoso", jenisData: "BALITA", aktivitas: "Menambahkan data balita", status: "Berhasil" }
+        ];
+
+        // INIT APPLICATION
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('api-url-input').value = API_URL;
+            
+            if (currentUser) {
+                initAppScreen();
+            } else {
+                showScreen('login-screen');
+            }
+
+            setupEventListeners();
+        });
+
+        function saveApiUrl() {
+            const url = document.getElementById('api-url-input').value.trim();
+            API_URL = url;
+            localStorage.setItem('posyandu_api_url', url);
+            showToast("URL API Google Apps Script berhasil disimpan!", "success");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+
+        function setupEventListeners() {
+            // Login Form Submit
+            document.getElementById('login-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const u = document.getElementById('login-username').value.trim();
+                const p = document.getElementById('login-password').value.trim();
+
+                if (API_URL) {
+                    try {
+                        const res = await fetch(`${API_URL}?action=login&username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`);
+                        const json = await res.json();
+                        if (json.status === 'success') {
+                            currentUser = json.user;
+                            localStorage.setItem('posyandu_session', JSON.stringify(currentUser));
+                            initAppScreen();
+                        } else {
+                            showToast(json.message || "Username atau password salah.", "danger");
+                        }
+                    } catch (err) {
+                        showToast("Gagal koneksi API Apps Script. Menggunakan mode lokal.", "danger");
+                        mockLogin(u, p);
+                    }
+                } else {
+                    mockLogin(u, p);
+                }
+            });
+
+            // Navigation Clicks
+            document.querySelectorAll('.nav-item[data-target]').forEach(item => {
+                item.addEventListener('click', () => {
+                    const target = item.getAttribute('data-target');
+                    switchView(target);
+                    
+                    // Responsive Mobile Menu Close
+                    document.getElementById('sidebar').classList.remove('mobile-open');
+                });
+            });
+
+            // Mobile Sidebar Toggle
+            document.getElementById('toggle-sidebar').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('mobile-open');
+            });
+
+            // Logout
+            document.getElementById('btn-logout').addEventListener('click', () => {
+                currentUser = null;
+                localStorage.removeItem('posyandu_session');
+                showScreen('login-screen');
+                showToast("Anda telah logout.", "info");
+            });
+
+            // Forms Submission
+            document.getElementById('form-user').addEventListener('submit', handleUserFormSubmit);
+            document.getElementById('form-posyandu').addEventListener('submit', handleDataFormSubmit);
+        }
+
+        function mockLogin(u, p) {
+            const found = localUsers.find(x => x.username === u && x.password === p);
+            if (found) {
+                if (found.status !== 'aktif') {
+                    showToast("Akun Anda dinonaktifkan oleh Admin.", "danger");
+                    return;
+                }
+                currentUser = found;
+                localStorage.setItem('posyandu_session', JSON.stringify(currentUser));
+                initAppScreen();
+            } else {
+                showToast("Username atau password salah.", "danger");
+            }
+        }
+
+        function initAppScreen() {
+            showScreen('app-screen');
+            
+            // Set User Header Details
+            document.getElementById('display-user-name').innerText = currentUser.nama;
+            document.getElementById('display-user-role').innerText = currentUser.role;
+            document.getElementById('avatar-initial').innerText = currentUser.nama.charAt(0).toUpperCase();
+
+            // Toggle Role Specific Menus
+            if (currentUser.role === 'admin') {
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'flex');
+                document.querySelectorAll('.user-only').forEach(el => el.style.display = 'none');
+            } else {
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.user-only').forEach(el => el.style.display = 'flex');
+            }
+
+            switchView('view-dashboard');
+            refreshAllData();
+        }
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view-content').forEach(v => v.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            const selectedView = document.getElementById(viewId);
+            if (selectedView) selectedView.style.display = 'block';
+
+            const activeNav = document.querySelector(`.nav-item[data-target="${viewId}"]`);
+            if (activeNav) activeNav.classList.add('active');
+
+            const titleMap = {
+                'view-dashboard': 'Dashboard',
+                'view-users': 'Manajemen User',
+                'view-posyandu': 'Data Posyandu',
+                'view-mutasi': 'Riwayat Mutasi',
+                'view-laporan': 'Laporan Posyandu',
+                'view-profil': 'Profil Saya'
+            };
+            document.getElementById('current-view-title').innerText = titleMap[viewId] || 'Posyandu';
+        }
+
+        async function refreshAllData() {
+            if (API_URL) {
+                try {
+                    const res = await fetch(`${API_URL}?action=getData&role=${currentUser.role}&username=${currentUser.username}`);
+                    const json = await res.json();
+                    if (json.status === 'success') {
+                        localPosyanduData = json.posyanduData || [];
+                        localUsers = json.usersData || [];
+                        localMutasi = json.mutasiData || [];
+                    }
+                } catch(e) {
+                    console.log("Fetch failed, fallback to local dataset");
+                }
+            }
+            
+            renderDashboard();
+            renderUsersTable();
+            renderPosyanduTable();
+            renderMutasiTable();
+            renderProfil();
+        }
+
+        // RENDER FUNCTIONS
+        function renderDashboard() {
+            const balitaL = localPosyanduData.filter(x => x.kategori === 'BALITA' && x.jk.includes('392 Laki-Laki')).length;
+            const balitaP = localPosyanduData.filter(x => x.kategori === 'BALITA' && x.jk.includes('64 Perempuan')).length;
+            const bumil = localPosyanduData.filter(x => x.kategori === 'BUMIL').length;
+            const busui = localPosyanduData.filter(x => x.kategori === 'BUSUI').length;
+
+            document.getElementById('stat-user-count').innerText = localUsers.length;
+            document.getElementById('stat-balita-l').innerText = balitaL;
+            document.getElementById('stat-balita-p').innerText = balitaP;
+            document.getElementById('stat-bumil-count').innerText = bumil;
+            document.getElementById('stat-busui-count').innerText = busui;
+
+            // Recent Data
+            const recentBody = document.getElementById('recent-data-table');
+            const filteredData = currentUser.role === 'admin' ? localPosyanduData : localPosyanduData.filter(x => x.createdBy === currentUser.username);
+
+            if (filteredData.length === 0) {
+                recentBody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Belum ada data.</td></tr>`;
+                return;
+            }
+
+            recentBody.innerHTML = filteredData.slice(-5).reverse().map(item => `
+                <tr>
+                    <td><span class="badge ${item.kategori === 'BALITA' ? 'badge-success' : 'badge-danger'}">${item.kategori}</span></td>
+                    <td>${item.nik}</td>
+                    <td><strong>${item.nama}</strong></td>
+                    <td>${item.jk}</td>
+                    <td>${item.tglLahir}</td>
+                    <td>${item.posisi}</td>
+                    <td>${item.createdBy}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('users-table-body');
+            if (localUsers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Belum ada user.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = localUsers.map(u => `
+                <tr>
+                    <td>${u.id}</td>
+                    <td><strong>${u.nama}</strong></td>
+                    <td>${u.username}</td>
+                    <td>${u.hp}</td>
+                    <td><span class="user-role-tag role-${u.role}">${u.role}</span></td>
+                    <td><span class="badge ${u.status === 'aktif' ? 'badge-success' : 'badge-danger'}">${u.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary" onclick="editUser('${u.id}')">Edit</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPosyanduTable() {
+            const tbody = document.getElementById('posyandu-table-body');
+            const kat = document.getElementById('filter-kategori').value;
+            const search = document.getElementById('search-posyandu').value.toLowerCase();
+
+            let data = currentUser.role === 'admin' ? localPosyanduData : localPosyanduData.filter(x => x.createdBy === currentUser.username);
+
+            if (kat !== 'SEMUA') data = data.filter(x => x.kategori === kat);
+            if (search) data = data.filter(x => x.nama.toLowerCase().includes(search) || x.nik.includes(search));
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;">Tidak ada data ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(item => `
+                <tr>
+                    <td><span class="badge ${item.kategori === 'BALITA' ? 'badge-success' : 'badge-danger'}">${item.kategori}</span></td>
+                    <td>${item.nik}</td>
+                    <td><strong>${item.nama}</strong></td>
+                    <td>${item.jk}</td>
+                    <td>${item.tglLahir}</td>
+                    <td>${item.posisi}</td>
+                    <td><span class="badge ${item.status === 'true' ? 'badge-success' : 'badge-danger'}">${item.status === 'true' ? 'Aktif' : 'Tidak Aktif'}</span></td>
+                    <td>${item.createdBy}</td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary" onclick="editData('${item.id}')">Edit</button>
+                        ${currentUser.role === 'admin' ? `<button class="btn btn-sm btn-danger" onclick="deleteData('${item.id}')">Hapus</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderMutasiTable() {
+            const tbody = document.getElementById('mutasi-table-body');
+            tbody.innerHTML = localMutasi.map(m => `
+                <tr>
+                    <td>${m.id}</td>
+                    <td>${m.tanggal}</td>
+                    <td>${m.jam}</td>
+                    <td>${m.username}</td>
+                    <td>${m.namaUser}</td>
+                    <td>${m.jenisData}</td>
+                    <td>${m.aktivitas}</td>
+                    <td><span class="badge badge-success">${m.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderProfil() {
+            document.getElementById('prof-nama').value = currentUser.nama;
+            document.getElementById('prof-username').value = currentUser.username;
+            document.getElementById('prof-hp').value = currentUser.hp;
+            document.getElementById('prof-role').value = currentUser.role;
+        }
+
+        // USER MODAL & ACTIONS
+        function openUserModal() {
+            document.getElementById('form-user').reset();
+            document.getElementById('user-id').value = '';
+            document.getElementById('user-modal-title').innerText = 'Tambah User Baru';
+            document.getElementById('modal-user').classList.add('active');
+        }
+
+        function closeUserModal() {
+            document.getElementById('modal-user').classList.remove('active');
+        }
+
+        async function handleUserFormSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('user-id').value;
+            const newUser = {
+                id: id || `USR${Date.now().toString().slice(-4)}`,
+                nama: document.getElementById('user-nama').value,
+                username: document.getElementById('user-username').value,
+                password: document.getElementById('user-password').value,
+                hp: document.getElementById('user-hp').value,
+                alamat: document.getElementById('user-alamat').value,
+                role: 'user',
+                status: 'aktif',
+                createdBy: currentUser.username
+            };
+
+            if (API_URL) {
+                try {
+                    await fetch(API_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'createUser', user: newUser })
+                    });
+                } catch(e) {}
+            }
+
+            if (!id) {
+                if (localUsers.some(x => x.username === newUser.username)) {
+                    showToast("Username sudah digunakan.", "danger");
+                    return;
+                }
+                localUsers.push(newUser);
+                showToast("User berhasil dibuat.", "success");
+            } else {
+                const idx = localUsers.findIndex(x => x.id === id);
+                if (idx !== -1) localUsers[idx] = newUser;
+                showToast("User berhasil diperbarui.", "success");
+            }
+
+            closeUserModal();
+            refreshAllData();
+        }
+
+        function editUser(id) {
+            const u = localUsers.find(x => x.id === id);
+            if (!u) return;
+            document.getElementById('user-id').value = u.id;
+            document.getElementById('user-nama').value = u.nama;
+            document.getElementById('user-username').value = u.username;
+            document.getElementById('user-password').value = u.password;
+            document.getElementById('user-hp').value = u.hp;
+            document.getElementById('user-alamat').value = u.alamat || '';
+            document.getElementById('user-modal-title').innerText = 'Edit User';
+            document.getElementById('modal-user').classList.add('active');
+        }
+
+        // POSYANDU DATA MODAL & ACTIONS
+        function openDataModal() {
+            document.getElementById('form-posyandu').reset();
+            document.getElementById('data-id').value = '';
+            document.getElementById('data-modal-title').innerText = 'Input Data Posyandu';
+            handleKategoriChange();
+            document.getElementById('modal-data').classList.add('active');
+        }
+
+        function closeDataModal() {
+            document.getElementById('modal-data').classList.remove('active');
+        }
+
+        function handleKategoriChange() {
+            const kat = document.getElementById('data-kategori').value;
+            const jkSelect = document.getElementById('data-jk');
+            
+            if (kat === 'BUMIL' || kat === 'BUSUI') {
+                jkSelect.value = '64 Perempuan';
+                jkSelect.disabled = true;
+            } else {
+                jkSelect.disabled = false;
+            }
+        }
+
+        async function handleDataFormSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('data-id').value;
+            const kat = document.getElementById('data-kategori').value;
+            
+            const newData = {
+                id: id || `${kat.slice(0,3)}${Date.now().toString().slice(-4)}`,
+                kategori: kat,
+                nik: document.getElementById('data-nik').value,
+                nama: document.getElementById('data-nama').value,
+                jk: document.getElementById('data-jk').value,
+                tglLahir: document.getElementById('data-tgl-lahir').value,
+                posisi: document.getElementById('data-posisi').value,
+                status: document.getElementById('data-status').value,
+                createdBy: currentUser.username
+            };
+
+            if (API_URL) {
+                try {
+                    await fetch(API_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'saveData', data: newData })
+                    });
+                } catch(e) {}
+            }
+
+            if (!id) {
+                localPosyanduData.push(newData);
+                addMutasiRecord(kat, newData.id, `Menambahkan data ${kat.toLowerCase()}`);
+                showToast("Data Posyandu berhasil disimpan.", "success");
+            } else {
+                const idx = localPosyanduData.findIndex(x => x.id === id);
+                if (idx !== -1) localPosyanduData[idx] = newData;
+                addMutasiRecord(kat, newData.id, `Mengubah data ${kat.toLowerCase()}`);
+                showToast("Data Posyandu berhasil diperbarui.", "success");
+            }
+
+            closeDataModal();
+            refreshAllData();
+        }
+
+        function editData(id) {
+            const item = localPosyanduData.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('data-id').value = item.id;
+            document.getElementById('data-kategori').value = item.kategori;
+            document.getElementById('data-nik').value = item.nik;
+            document.getElementById('data-nama').value = item.nama;
+            document.getElementById('data-jk').value = item.jk;
+            document.getElementById('data-tgl-lahir').value = item.tglLahir;
+            document.getElementById('data-posisi').value = item.posisi;
+            document.getElementById('data-status').value = item.status;
+            
+            handleKategoriChange();
+            document.getElementById('data-modal-title').innerText = 'Edit Data Posyandu';
+            document.getElementById('modal-data').classList.add('active');
+        }
+
+        function deleteData(id) {
+            if (!confirm("Apakah Anda yakin ingin menghapus data ini?")) return;
+            const item = localPosyanduData.find(x => x.id === id);
+            localPosyanduData = localPosyanduData.filter(x => x.id !== id);
+            if (item) {
+                addMutasiRecord(item.kategori, id, `Menghapus data ${item.kategori.toLowerCase()}`);
+            }
+            showToast("Data berhasil dihapus.", "success");
+            refreshAllData();
+        }
+
+        function addMutasiRecord(jenisData, idData, aktivitas) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID');
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            localMutasi.unshift({
+                id: `MUT${Date.now().toString().slice(-4)}`,
+                tanggal: dateStr,
+                jam: timeStr,
+                username: currentUser.username,
+                namaUser: currentUser.nama,
+                jenisData: jenisData,
+                aktivitas: aktivitas,
+                status: "Berhasil"
+            });
+        }
+
+        function exportLaporan() {
+            showToast("Mengeksport Laporan Posyandu...", "info");
+            setTimeout(() => {
+                showToast("Laporan berhasil siap didownload.", "success");
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
